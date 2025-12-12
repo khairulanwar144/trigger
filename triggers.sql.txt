@@ -1,0 +1,25 @@
+    DELIMITER $$
+
+    -- Trigger untuk mengurangi stok saat ada data transaksi detail ditambahkan
+    DROP TRIGGER IF EXISTS trg_after_insert_transaksi_detail$$
+    CREATE TRIGGER trg_after_insert_transaksi_detail
+    AFTER INSERT ON transaksi_detail
+    FOR EACH ROW
+    BEGIN
+      UPDATE produk
+        SET stok = stok - NEW.jumlah
+        WHERE id_produk = NEW.id_produk;
+    END$$
+
+    -- Trigger untuk mengurangi stok saat produk ditambahkan ke keranjang
+    DROP TRIGGER IF EXISTS trg_after_insert_keranjang$$
+    CREATE TRIGGER trg_after_insert_keranjang
+    AFTER INSERT ON keranjang
+    FOR EACH ROW
+    BEGIN
+      UPDATE produk
+        SET stok = stok - NEW.jumlah
+        WHERE id_produk = NEW.id_produk;
+    END$$
+
+    DELIMITER ;
